@@ -6,6 +6,7 @@ import { NeonRequestError, deleteAiCredentials, fetchAiCredentials, upsertAiCred
 import type { AiCredentialsRow } from '../neon'
 import { AuthTokenError, verifyUser } from '../neonAuth'
 import { encryptSecret, previewOf } from './crypto'
+import { listModelsFor } from './listModels'
 
 type AiCredentialsView = { provider: string; model: string | null; key_preview: string }
 
@@ -102,6 +103,49 @@ export async function handlePutAiCredentials(request: Request, env: Env): Promis
   }
 
   return jsonResponse(env, { provider, model: resolvedModel, key_preview: keyPreview })
+}
+
+/**
+ * Lista os modelos disponíveis direto no provedor, usando a chave que o
+ * usuário acabou de digitar (ainda não precisa estar salva) — evita que ele
+ * tenha que adivinhar um ID de modelo válido na mão.
+ */
+export async function handleListAiModels(request: Request, env: Env): Promise<Response> {
+  const token = getBearerToken(request)
+  if (!token) {
+    return errorResponse(env, 'Autenticação necessária.', 401)
+  }
+
+  let body: unknown
+  try {
+    body = await request.json()
+  } catch {
+    return errorResponse(env, 'Corpo inválido: envie JSON.', 400)
+  }
+
+  if (typeof body !== 'object' || body === null) {
+    return errorResponse(env, 'Corpo inválido: envie JSON.', 400)
+  }
+  const { provider, api_key: apiKey } = body as Record<string, unknown>
+
+  if (typeof provider !== 'string' || !isAiProviderId(provider)) {
+    return errorResponse(
+      env,
+      `Provedor inválido. Use um destes: ${AI_PROVIDER_IDS.join(', ')}.`,
+      400,
+    )
+  }
+  if (typeof apiKey !== 'string' || !apiKey.trim()) {
+    return errorResponse(env, 'Campo api_key é obrigatório.', 400)
+  }
+
+  try {
+    const models = await listModelsFor(provider, apiKey.trim())
+    return jsonResponse(env, { models })
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Falha ao consultar modelos.'
+    return errorResponse(env, message, 502)
+  }
 }
 
 export async function handleDeleteAiCredentials(request: Request, env: Env): Promise<Response> {

@@ -1,5 +1,5 @@
 import { getAccessToken } from '../../lib/neonClient'
-import type { AiCredentialsStatus, AiProviderId } from './types'
+import type { AiCredentialsStatus, AiModelOption, AiProviderId } from './types'
 
 const WORKER_URL = import.meta.env.VITE_WORKER_URL
 
@@ -53,6 +53,24 @@ export async function saveAiCredentials(input: {
   }
 
   return (await response.json()) as AiCredentialsStatus
+}
+
+export async function listAiModels(provider: AiProviderId, apiKey: string): Promise<AiModelOption[]> {
+  const workerUrl = requireWorkerUrl()
+  const token = await getAccessToken()
+
+  const response = await fetch(`${workerUrl}/settings/ai-models`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ provider, api_key: apiKey }),
+  })
+
+  if (!response.ok) {
+    throw new Error(await parseErrorMessage(response, `Erro ao consultar os modelos (${response.status}).`))
+  }
+
+  const body = (await response.json()) as { models: AiModelOption[] }
+  return body.models
 }
 
 export async function deleteAiCredentials(): Promise<void> {

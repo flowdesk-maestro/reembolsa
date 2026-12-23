@@ -75,7 +75,12 @@ Este pacote reúne os documentos de partida para iniciar o desenvolvimento do Re
   multimodal da imagem do comprovante em uma única chamada, sem OCR
   separado); sem chave cadastrada, continua caindo no adaptador mock
   (preenchimento manual). Validado de ponta a ponta contra o banco e contra
-  a API real da Anthropic.
+  a API real da Anthropic. O campo de modelo tem um botão "Ver modelos
+  disponíveis" que consulta a lista de modelos direto no provedor escolhido
+  (usando a chave que acabou de ser digitada, ainda sem precisar salvar) e
+  mostra um seletor — na OpenRouter, só modelos com suporte a imagem, com os
+  gratuitos destacados — em vez de exigir que o usuário digite um ID de
+  modelo de memória.
 
 ## Documentos
 

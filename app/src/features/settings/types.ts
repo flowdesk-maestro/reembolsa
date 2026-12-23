@@ -12,3 +12,5 @@ export type AiCredentialsStatus = {
   model: string | null
   key_preview: string
 }
+
+export type AiModelOption = { id: string; label: string; free?: boolean }

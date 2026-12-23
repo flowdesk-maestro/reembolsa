@@ -15,6 +15,7 @@ import { runRetentionSweep } from './retention'
 import {
   handleDeleteAiCredentials,
   handleGetAiCredentials,
+  handleListAiModels,
   handlePutAiCredentials,
 } from './settings/aiCredentials'
 
@@ -79,6 +80,10 @@ export default {
         if (request.method === 'GET') return await handleGetAiCredentials(request, env)
         if (request.method === 'PUT') return await handlePutAiCredentials(request, env)
         if (request.method === 'DELETE') return await handleDeleteAiCredentials(request, env)
+      }
+
+      if (request.method === 'POST' && url.pathname === '/settings/ai-models') {
+        return await handleListAiModels(request, env)
       }
 
       if (request.method === 'POST' && url.pathname === '/internal/run-retention') {

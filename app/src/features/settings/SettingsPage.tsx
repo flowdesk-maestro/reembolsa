@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { ConfirmButton } from '../../components/ConfirmButton'
-import { deleteAiCredentials, getAiCredentials, saveAiCredentials } from './settingsApi'
-import { AI_PROVIDERS, type AiCredentialsStatus, type AiProviderId } from './types'
+import { deleteAiCredentials, getAiCredentials, listAiModels, saveAiCredentials } from './settingsApi'
+import { AI_PROVIDERS, type AiCredentialsStatus, type AiModelOption, type AiProviderId } from './types'
 
 export function SettingsPage() {
   const [status, setStatus] = useState<AiCredentialsStatus | null>(null)
@@ -14,6 +14,10 @@ export function SettingsPage() {
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
   const [removeError, setRemoveError] = useState<string | null>(null)
+
+  const [modelOptions, setModelOptions] = useState<AiModelOption[] | null>(null)
+  const [loadingModels, setLoadingModels] = useState(false)
+  const [modelsError, setModelsError] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -57,6 +61,22 @@ export function SettingsPage() {
       setFormError(error instanceof Error ? error.message : 'Erro ao salvar a chave de IA.')
     } finally {
       setSaving(false)
+    }
+  }
+
+  const handleLoadModels = async () => {
+    setLoadingModels(true)
+    setModelsError(null)
+    try {
+      const models = await listAiModels(provider, apiKey)
+      setModelOptions(models)
+      if (models.length > 0 && !models.some((option) => option.id === model)) {
+        setModel(models[0].id)
+      }
+    } catch (error) {
+      setModelsError(error instanceof Error ? error.message : 'Erro ao consultar os modelos.')
+    } finally {
+      setLoadingModels(false)
     }
   }
 
@@ -120,7 +140,11 @@ export function SettingsPage() {
             <select
               id="ai-provider"
               value={provider}
-              onChange={(event) => setProvider(event.target.value as AiProviderId)}
+              onChange={(event) => {
+                setProvider(event.target.value as AiProviderId)
+                setModelOptions(null)
+                setModelsError(null)
+              }}
               className="field-input"
             >
               {AI_PROVIDERS.map((option) => (
@@ -148,18 +172,67 @@ export function SettingsPage() {
           </div>
 
           <div>
-            <label htmlFor="ai-model" className="field-label">
-              Modelo {provider === 'anthropic' ? '(opcional)' : ''}
-            </label>
-            <input
-              id="ai-model"
-              type="text"
-              required={provider !== 'anthropic'}
-              value={model}
-              onChange={(event) => setModel(event.target.value)}
-              placeholder={selectedProvider.modelPlaceholder}
-              className="field-input"
-            />
+            <div className="flex items-end justify-between gap-2">
+              <label htmlFor="ai-model" className="field-label">
+                Modelo {provider === 'anthropic' ? '(opcional)' : ''}
+              </label>
+              <button
+                type="button"
+                onClick={() => void handleLoadModels()}
+                disabled={!apiKey.trim() || loadingModels}
+                className="mb-1 text-xs font-semibold text-brand-700 underline disabled:opacity-50"
+              >
+                {loadingModels ? 'Buscando...' : 'Ver modelos disponíveis'}
+              </button>
+            </div>
+
+            {modelOptions && modelOptions.length > 0 ? (
+              <>
+                <select
+                  id="ai-model"
+                  required={provider !== 'anthropic'}
+                  value={model}
+                  onChange={(event) => setModel(event.target.value)}
+                  className="field-input"
+                >
+                  {provider === 'anthropic' && <option value="">(padrão: claude-haiku-5-5)</option>}
+                  {modelOptions.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.label}
+                      {option.free ? ' (grátis)' : ''}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => setModelOptions(null)}
+                  className="mt-1 text-xs text-ink-400 underline"
+                >
+                  Digitar manualmente
+                </button>
+              </>
+            ) : (
+              <input
+                id="ai-model"
+                type="text"
+                required={provider !== 'anthropic'}
+                value={model}
+                onChange={(event) => setModel(event.target.value)}
+                placeholder={selectedProvider.modelPlaceholder}
+                className="field-input"
+              />
+            )}
+
+            {modelsError && (
+              <p role="alert" className="mt-1 text-sm text-red-600">
+                {modelsError}
+              </p>
+            )}
+            {modelOptions && modelOptions.length === 0 && (
+              <p className="mt-1 text-sm text-ink-500">
+                Nenhum modelo com suporte a imagem foi encontrado para essa chave.
+              </p>
+            )}
           </div>
 
           {formError && (
