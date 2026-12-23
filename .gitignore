@@ -1,0 +1,22 @@
+# Segredos e variáveis de ambiente locais — nunca commitar.
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+node_modules
+dist
+dist-ssr
+*.local
+.wrangler
+
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+.neon
+
+# Relatórios de teste gerados localmente (não são código-fonte).
+/relatorio-*.pdf

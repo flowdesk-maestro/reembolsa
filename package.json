@@ -1,0 +1,14 @@
+{
+  "name": "reembolsa",
+  "private": true,
+  "scripts": {
+    "db:migrate": "node --env-file=.env.local db/migrate.mjs"
+  },
+  "dependencies": {
+    "@neon/config": "^1.18.1",
+    "@neon/env": "^2.1.30"
+  },
+  "devDependencies": {
+    "pg": "^8.23.1"
+  }
+}

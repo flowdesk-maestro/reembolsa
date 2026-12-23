@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reembolsa — Política de Privacidade</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 680px; margin: 0 auto; padding: 24px 20px 60px; color: #1e293b; line-height: 1.6; }
+    h1 { font-size: 1.4rem; }
+    h2 { font-size: 1.05rem; margin-top: 1.75rem; }
+    .notice { background: #fef3c7; border: 1px solid #fde68a; border-radius: 8px; padding: 12px 14px; font-size: 0.9rem; margin: 1rem 0; }
+    a { color: #6d28d9; }
+  </style>
+</head>
+<body>
+  <h1>Reembolsa — Política de Privacidade</h1>
+  <p class="notice">
+    Versão de piloto: o Reembolsa está em fase de testes, com um grupo
+    pequeno e convidado de usuários, e este documento ainda não passou por
+    revisão jurídica completa. Pode mudar durante o piloto.
+  </p>
+  <p><em>Última atualização: 21/12/2026.</em></p>
+
+  <h2>1. Quem trata seus dados</h2>
+  <p>[Contato do responsável pelo tratamento dos dados a ser definido.]</p>
+
+  <h2>2. Quais dados o Reembolsa coleta</h2>
+  <ul>
+    <li><strong>Dados de conta:</strong> e-mail, nome completo e senha (a senha fica apenas com o provedor de autenticação, Neon; o Reembolsa não armazena a senha em texto).</li>
+    <li><strong>Dados de perfil:</strong> nome completo do profissional.</li>
+    <li><strong>Dados de clientes que você cadastra:</strong> nome e e-mail do cliente.</li>
+    <li><strong>Dados de viagens:</strong> finalidade, cliente associado, cidade, estado, datas de início/encerramento.</li>
+    <li><strong>Dados de despesas:</strong> estabelecimento, data, valor, moeda, descrição, categoria e observações que você registrar.</li>
+    <li><strong>Comprovantes:</strong> as imagens que você anexar a uma despesa.</li>
+    <li><strong>Dados técnicos mínimos</strong> gerados pelo uso do serviço (ex.: registros técnicos de erro do servidor, sem token de acesso, senha ou o conteúdo do comprovante).</li>
+  </ul>
+  <p>
+    O Reembolsa não coleta dados de pagamento (o produto é gratuito nesta
+    fase) e não usa cookies de rastreamento publicitário.
+  </p>
+
+  <h2>3. Para que usamos seus dados</h2>
+  <ul>
+    <li>Fazer funcionar o cadastro, login, clientes, viagens, despesas e comprovantes.</li>
+    <li>Gerar o PDF de prestação de contas e, quando você solicitar, enviá-lo por e-mail ao cliente indicado por você.</li>
+    <li>Quando configurado (ver seção 5), sugerir dados de uma despesa a partir da leitura automática (OCR/IA) de um comprovante — sempre sujeita à sua revisão antes de confirmar.</li>
+    <li>Manter a segurança e o funcionamento do serviço (ex.: excluir automaticamente comprovantes vencidos).</li>
+  </ul>
+  <p>
+    Não usamos seus dados para publicidade, não os vendemos e não os
+    compartilhamos com terceiros além do descrito na seção 5.
+  </p>
+
+  <h2>4. Por quanto tempo guardamos</h2>
+  <ul>
+    <li><strong>Imagem original do comprovante:</strong> até 30 dias após o envio individual de cada arquivo, quando é excluída automaticamente do armazenamento.</li>
+    <li><strong>Histórico estruturado da despesa</strong> (valores, datas, categoria, descrição): permanece após a exclusão da imagem, pois é a prestação de contas que você mantém no app; é excluído quando você excluir o registro ou encerrar sua conta.</li>
+    <li><strong>Dados de conta, clientes e viagens:</strong> enquanto sua conta existir, ou até você pedir a exclusão.</li>
+  </ul>
+  <p>
+    Não presumimos que excluir um arquivo do armazenamento principal apaga
+    cópias eventualmente existentes em backups técnicos ou nos registros dos
+    provedores usados (seção 5); nenhuma política detalhada de backup foi
+    definida até esta fase.
+  </p>
+
+  <h2>5. Com quem seus dados podem ser compartilhados</h2>
+  <p>
+    O Reembolsa usa os seguintes prestadores de serviço ("operadores", no
+    sentido da LGPD) para funcionar:
+  </p>
+  <ul>
+    <li><strong>Neon</strong> — banco de dados e autenticação. Guarda seus dados de conta, clientes, viagens e despesas, protegidos por controle de acesso que só permite a você ver os próprios registros.</li>
+    <li><strong>Cloudflare</strong> — hospedagem do aplicativo, do backend (Worker) e armazenamento dos arquivos de comprovante (R2).</li>
+    <li><strong>Provedor de e-mail</strong> — usado apenas quando você solicita o envio do relatório a um cliente. Nesta fase do piloto, por padrão nenhum provedor real está configurado (adaptador "mock": a tentativa de envio é registrada como falha e nenhum e-mail real é enviado); se um provedor real for contratado, esta política será atualizada antes de ativá-lo.</li>
+    <li><strong>Provedor de OCR/IA</strong> — usado apenas se você solicitar a sugestão automática de dados de um comprovante. Nesta fase do piloto, por padrão nenhum provedor real está configurado (adaptador "mock": nenhuma imagem ou dado é enviado a um serviço externo de OCR/IA); se um provedor real for contratado, esta política será atualizada e o envio será limitado ao mínimo necessário para a extração.</li>
+  </ul>
+  <p>
+    Esses prestadores podem processar dados em servidores fora do Brasil,
+    conforme a infraestrutura de cada um. Não fazemos outro compartilhamento
+    de dados com terceiros.
+  </p>
+
+  <h2>6. Seus direitos</h2>
+  <p>Você pode, a qualquer momento, pelo contato indicado na seção 1:</p>
+  <ul>
+    <li>Pedir acesso aos dados que temos sobre você.</li>
+    <li>Pedir a correção de dados incorretos.</li>
+    <li>Pedir a exclusão da sua conta e dos seus dados.</li>
+    <li>Retirar consentimentos eventualmente dados.</li>
+    <li>Pedir a portabilidade dos seus dados, quando aplicável.</li>
+  </ul>
+
+  <h2>7. Segurança</h2>
+  <ul>
+    <li>Cada usuário só acessa os próprios registros (controle de acesso aplicado no banco de dados, não apenas na tela).</li>
+    <li>Comprovantes são tratados como dados sensíveis: ficam em área privada, não são expostos publicamente, e erros técnicos são registrados sem incluir o conteúdo do comprovante, tokens ou credenciais.</li>
+    <li>Nenhuma senha, chave de API ou segredo de provedor é guardado no código do aplicativo.</li>
+  </ul>
+  <p>
+    Apesar dessas medidas, nenhum sistema é absolutamente seguro; em caso de
+    incidente relevante, você será informado pelo contato que cadastrar.
+  </p>
+
+  <h2>8. Menores de idade</h2>
+  <p>O Reembolsa não é destinado a menores de 18 anos.</p>
+
+  <h2>9. Alterações desta política</h2>
+  <p>
+    Esta política pode mudar durante o piloto. Mudanças relevantes serão
+    comunicadas aos participantes.
+  </p>
+
+  <h2>10. Contato</h2>
+  <p>[Mesmo contato da seção 1 — a ser definido.]</p>
+
+  <p><a href="/legal/termos.html">Ver Termos de Uso</a></p>
+</body>
+</html>

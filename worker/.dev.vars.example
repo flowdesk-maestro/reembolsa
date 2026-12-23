@@ -1,0 +1,41 @@
+# Copie para .dev.vars (nunca commitado) e preencha com os valores do seu
+# projeto Neon para testar o Worker localmente com `npm run dev`.
+
+# Mesmo valor de VITE_NEON_DATA_API_URL do app — usado pelas rotas que agem
+# em nome do usuário autenticado (RLS aplicado via o JWT repassado).
+NEON_DATA_API_URL=
+
+# URL base da Neon Auth e sua URL de JWKS — usadas para validar localmente o
+# JWT repassado pelo frontend (ver src/neonAuth.ts), sem round-trip extra.
+NEON_AUTH_BASE_URL=
+NEON_AUTH_JWKS_URL=
+
+# Connection string direta da Neon (role "neondb_owner", ignora RLS). Usada
+# apenas pela rotina de retenção (varredura de comprovantes vencidos), que
+# precisa alcançar arquivos de todos os usuários. Nunca é enviada ao
+# frontend.
+DATABASE_URL=
+
+# Segredo compartilhado para acionar manualmente a rotina de retenção via
+# POST /internal/run-retention durante testes locais (o cron de produção não
+# usa este valor).
+INTERNAL_CLEANUP_SECRET=
+
+# E-mail (da Neon Auth) que tem acesso às rotas /admin/* — qualquer outro
+# usuário recebe 403 nelas. Não é segredo, mas evite expor publicamente.
+ADMIN_EMAIL=
+
+# Chaves de um provedor real de OCR/IA (ver OCR_PROVIDER/AI_PROVIDER em
+# wrangler.jsonc). Ainda não usadas: nenhum adaptador real foi implementado
+# nesta fase, apenas o adaptador "mock" (sem custo, sem chamada externa).
+# Deixar OCR_PROVIDER/AI_PROVIDER vazios em wrangler.jsonc usa o mock.
+OCR_API_KEY=
+AI_API_KEY=
+AI_MODEL=
+
+# Chave de um provedor real de e-mail (ver EMAIL_PROVIDER em wrangler.jsonc).
+# Ainda não usada: nenhum adaptador real foi implementado nesta fase, apenas
+# o adaptador "mock" (nunca envia de verdade; registra o envio como "failed").
+# Deixar EMAIL_PROVIDER vazio em wrangler.jsonc usa o mock.
+EMAIL_API_KEY=
+EMAIL_FROM=

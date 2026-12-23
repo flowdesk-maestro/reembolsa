@@ -1,0 +1,151 @@
+@import "tailwindcss";
+
+@import "@fontsource/archivo/500.css";
+@import "@fontsource/archivo/600.css";
+@import "@fontsource/archivo/700.css";
+@import "@fontsource/archivo/800.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+
+/*
+ * Identidade visual Reembolsa — paleta "brand" derivada do board enviado:
+ * Verde Petróleo #123B35, Verde Principal #16A078, Verde Claro #A5E6CE,
+ * Cinza Gelo #F2F5F4, Grafite #202B2A. As cores exatas do board ocupam os
+ * degraus 300/500/800/900; os demais são interpolações para manter a escala
+ * utilizável em estados (hover, foco, textos, fundos leves).
+ *
+ * "ink" é uma escala neutra com leve matiz verde (derivada do brand-900),
+ * usada no lugar do slate padrão do Tailwind — até os cinzas carregam a
+ * identidade da marca. "paper" é a cor de superfície dos cartões, um branco
+ * quente que evolui o conceito de bilhete/talão de viagem.
+ */
+@theme {
+  --color-brand-50: #eaf6f1;
+  --color-brand-100: #d2eee1;
+  --color-brand-300: #a5e6ce;
+  --color-brand-400: #3fc79d;
+  --color-brand-500: #16a078;
+  --color-brand-600: #108563;
+  --color-brand-700: #0d6b4f;
+  --color-brand-800: #123b35;
+  --color-brand-900: #202b2a;
+
+  --color-ink-50: #f5f4ef;
+  --color-ink-100: #e9e9e2;
+  --color-ink-200: #d9dad0;
+  --color-ink-300: #b9bcae;
+  --color-ink-400: #8c9289;
+  --color-ink-500: #666d64;
+  --color-ink-600: #4b524c;
+  --color-ink-700: #363d37;
+  --color-ink-900: #1a211d;
+
+  --color-paper: #fbf9f4;
+  --color-paper-dim: #f3f0e7;
+
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+  }
+
+  body {
+    background-color: var(--color-brand-50);
+    color: var(--color-ink-900);
+  }
+}
+
+@layer components {
+  /* Cartão "bilhete": superfície de papel com cantos macios, usado em
+     viagens, despesas e clientes no lugar do cartão branco genérico. */
+  .ticket {
+    @apply rounded-[20px] border border-ink-200/80 bg-paper shadow-[0_1px_2px_rgba(26,33,29,0.06)];
+  }
+
+  /* Linha tracejada "canhoto de bilhete", com dois rebites circulares nas
+     pontas que revelam a cor do fundo da página — como um furo de talão. */
+  .ticket-seam {
+    @apply relative border-t border-dashed border-ink-300/80;
+  }
+  .ticket-seam::before,
+  .ticket-seam::after {
+    content: "";
+    @apply absolute top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full bg-brand-50 ring-1 ring-ink-200/80;
+  }
+  .ticket-seam::before {
+    left: -1.25rem;
+  }
+  .ticket-seam::after {
+    right: -1.25rem;
+  }
+
+  /* Linha de razão (ledger): rótulo à esquerda, líder pontilhado, valor
+     monoespaçado alinhado à direita — como um recibo/planilha contábil. */
+  .ledger-row {
+    @apply flex items-baseline gap-2 text-sm;
+  }
+  .ledger-row .ledger-label {
+    @apply shrink-0 text-ink-600;
+  }
+  .ledger-row .ledger-fill {
+    @apply h-px flex-1 translate-y-[-3px] bg-[repeating-linear-gradient(to_right,var(--color-ink-300)_0,var(--color-ink-300)_2px,transparent_2px,transparent_6px)];
+  }
+
+  .amount {
+    @apply font-mono tabular-nums;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-sm font-medium text-ink-700;
+  }
+
+  .field-input {
+    @apply w-full rounded-xl border border-ink-200 bg-paper px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 transition focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-300/60;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-brand-800 text-white hover:bg-brand-900;
+  }
+  .btn-secondary {
+    @apply border border-ink-200 bg-paper text-ink-700 hover:border-ink-300 hover:bg-ink-50;
+  }
+  .btn-sm {
+    @apply px-3 py-1.5 text-xs;
+  }
+
+  /* Selo de status, no espírito de um carimbo de bilhete de embarque. */
+  .stamp-open,
+  .stamp-closed,
+  .stamp-sent,
+  .stamp-pending,
+  .stamp-failed {
+    @apply inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold;
+  }
+  .stamp-open,
+  .stamp-sent {
+    @apply border-brand-500 text-brand-700;
+  }
+  .stamp-closed,
+  .stamp-pending {
+    @apply border-ink-300 text-ink-500;
+  }
+  .stamp-failed {
+    @apply border-red-400 text-red-700;
+  }
+  .stamp-open::before,
+  .stamp-closed::before,
+  .stamp-sent::before,
+  .stamp-pending::before,
+  .stamp-failed::before {
+    content: "";
+    @apply h-1.5 w-1.5 rounded-full bg-current;
+  }
+}

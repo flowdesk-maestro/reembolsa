@@ -1,0 +1,94 @@
+import { PDFDocument } from 'pdf-lib'
+import { describe, expect, it } from 'vitest'
+
+function pdfMagicBytes(bytes: Uint8Array): string {
+  return String.fromCharCode(...bytes.slice(0, 5))
+}
+import { ProviderNotConfiguredError } from '../src/errors'
+import { createEmailProvider } from '../src/report/factory'
+import { MockEmailProvider } from '../src/report/mockEmailProvider'
+import { generateReportPdf } from '../src/report/pdf'
+import type { ReportData } from '../src/report/types'
+import { fakeEnv } from './env.fake'
+
+function baseData(expenses: ReportData['expenses']): ReportData {
+  return {
+    professional: { email: 'profissional@example.com', full_name: 'Maria Teste' },
+    client: { name: 'Cliente Debug', email: 'cliente@example.com' },
+    trip: {
+      purpose: 'Visita técnica',
+      origin_city: null,
+      origin_state: null,
+      destination_city: 'Ribeirão Preto',
+      destination_state: 'SP',
+      start_date: '2026-12-01',
+      end_date: '2026-12-10',
+      status: 'closed',
+      km_inicial: null,
+      km_final: null,
+    },
+    expenses,
+  }
+}
+
+describe('generateReportPdf', () => {
+  it('gera um PDF válido com despesas', async () => {
+    const bytes = await generateReportPdf(
+      baseData([
+        {
+          expense_date: '2026-12-02',
+          category: 'combustivel',
+          establishment: 'Posto Ipiranga',
+          description: 'Abastecimento',
+          amount: 185.5,
+        },
+      ]),
+    )
+    expect(pdfMagicBytes(bytes)).toBe('%PDF-')
+    const loaded = await PDFDocument.load(bytes)
+    expect(loaded.getPageCount()).toBeGreaterThanOrEqual(1)
+  })
+
+  it('gera um PDF válido sem nenhuma despesa', async () => {
+    const bytes = await generateReportPdf(baseData([]))
+    expect(pdfMagicBytes(bytes)).toBe('%PDF-')
+  })
+
+  it('quebra em múltiplas páginas quando há muitas despesas', async () => {
+    const expenses: ReportData['expenses'] = Array.from({ length: 60 }, (_, i) => ({
+      expense_date: `2026-${String(Math.floor(i / 28) + 1).padStart(2, '0')}-${String((i % 28) + 1).padStart(2, '0')}`,
+      category: 'outros',
+      establishment: `Estabelecimento ${i}`,
+      description: 'Despesa de teste',
+      amount: 10 + i,
+    }))
+    const bytes = await generateReportPdf(baseData(expenses))
+    const loaded = await PDFDocument.load(bytes)
+    expect(loaded.getPageCount()).toBeGreaterThan(1)
+  })
+})
+
+describe('MockEmailProvider', () => {
+  it('nunca envia de verdade: sempre lança', async () => {
+    await expect(
+      new MockEmailProvider().send({
+        to: 'x@example.com',
+        subject: 'teste',
+        text: 'teste',
+        attachment: { filename: 'a.pdf', contentType: 'application/pdf', bytes: new Uint8Array() },
+      }),
+    ).rejects.toThrow('Nenhum provedor de e-mail real')
+  })
+})
+
+describe('createEmailProvider', () => {
+  it('usa o adaptador mock quando EMAIL_PROVIDER está vazio', () => {
+    expect(createEmailProvider(fakeEnv()).name).toBe('mock')
+  })
+
+  it('recusa um provedor de e-mail desconhecido', () => {
+    expect(() => createEmailProvider(fakeEnv({ EMAIL_PROVIDER: 'resend' }))).toThrow(
+      ProviderNotConfiguredError,
+    )
+  })
+})
