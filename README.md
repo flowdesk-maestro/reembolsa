@@ -85,15 +85,23 @@ Este pacote reúne os documentos de partida para iniciar o desenvolvimento do Re
   fora da lista: eles davam erros intermitentes e imprevisíveis (429/503,
   trocando de fornecedor a cada tentativa), então só modelos concretos de um
   único fornecedor aparecem como opção.
-- **OCR real (Google Cloud Vision) ativado em produção**: diferente da
-  chave de IA (por usuário), o OCR é uma única chave de app configurada
-  pelo Admin (`OCR_API_KEY`/`OCR_PROVIDER` em `worker/wrangler.jsonc`), já
-  que nem todo modelo de IA interpreta imagens diretamente. O texto lido
-  pelo OCR é enviado à IA como contexto adicional
+- **OCR real (Google Cloud Vision) implementado, desativado em produção
+  por falta de faturamento no projeto Google Cloud**: diferente da chave de
+  IA (por usuário), o OCR é uma única chave de app configurada pelo Admin
+  (`OCR_API_KEY`/`OCR_PROVIDER` em `worker/wrangler.jsonc`), já que nem todo
+  modelo de IA interpreta imagens diretamente. O texto lido pelo OCR é
+  enviado à IA como contexto adicional
   (`worker/src/extraction/shared.ts`'s `buildExtractionPrompt`), junto com a
   imagem, para melhorar a precisão. Projeto `Reembolsa` criado no Google
   Cloud, Cloud Vision API ativada, chave restrita a essa API e salva como
-  secret do Worker (`wrangler secret put OCR_API_KEY`).
+  secret do Worker — mas a API respondeu 403 PERMISSION_DENIED em teste real
+  porque o projeto não tem conta de faturamento vinculada (exigida mesmo
+  dentro da cota gratuita). `OCR_PROVIDER` foi revertido para vazio (mock)
+  para não quebrar a extração de todos os usuários (sem OCR, o serviço
+  cancelava a chamada à IA antes mesmo de tentar). Falta vincular/criar a
+  conta de faturamento (ação financeira, só o responsável pelo produto pode
+  fazer) e depois mudar `OCR_PROVIDER` de volta para `"google-vision"` e
+  redeployar.
 
 ## Documentos
 
