@@ -3,17 +3,14 @@ import type { AiProvider, OcrProvider, OcrResult, ReceiptImage } from './types'
 /**
  * Adaptador de OCR usado quando nenhum provedor real está configurado
  * (OCR_PROVIDER vazio). Não chama nenhum serviço externo nem lê o conteúdo
- * da imagem — apenas devolve um texto simulado para permitir testar o fluxo
- * de extração de ponta a ponta sem custo e sem uma conta externa.
+ * da imagem — devolve texto vazio, deixando a IA (quando configurada)
+ * interpretar só a partir da imagem, como antes de existir um OCR real.
  */
 export class MockOcrProvider implements OcrProvider {
   readonly name = 'mock'
 
   async extractText(_image: ReceiptImage): Promise<OcrResult> {
-    return {
-      text: '[simulado] Nenhum provedor de OCR real configurado (OCR_PROVIDER).',
-      confidence: null,
-    }
+    return { text: '', confidence: null }
   }
 }
 

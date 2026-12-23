@@ -1,4 +1,4 @@
-import { EXTRACTION_PROMPT, SUPPORTED_MEDIA_TYPES, arrayBufferToBase64, parseJsonFromText } from './shared'
+import { SUPPORTED_MEDIA_TYPES, arrayBufferToBase64, buildExtractionPrompt, parseJsonFromText } from './shared'
 import type { AiProvider, ReceiptImage } from './types'
 
 /**
@@ -34,7 +34,7 @@ export class OpenRouterAiProvider implements AiProvider {
           {
             role: 'user',
             content: [
-              { type: 'text', text: EXTRACTION_PROMPT },
+              { type: 'text', text: buildExtractionPrompt(input.text) },
               { type: 'image_url', image_url: { url: dataUrl } },
             ],
           },

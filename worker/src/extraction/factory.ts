@@ -2,6 +2,7 @@ import type { Env } from '../env'
 import { ProviderNotConfiguredError } from '../errors'
 import { AnthropicAiProvider } from './anthropicProvider'
 import { GeminiAiProvider } from './geminiProvider'
+import { GoogleVisionOcrProvider } from './googleVisionOcrProvider'
 import { MockOcrProvider } from './mockProviders'
 import { OpenAiAiProvider } from './openAiProvider'
 import { OpenRouterAiProvider } from './openRouterProvider'
@@ -10,15 +11,22 @@ import type { AiProvider, OcrProvider } from './types'
 /**
  * Seleciona o adaptador de OCR por configuração (OCR_PROVIDER), nunca por um
  * nome de fornecedor hardcoded na lógica de negócio (docs/02-ARQUITETURA.md
- * §3). Hoje só existe o adaptador "mock" de OCR: todos os adaptadores reais
- * de IA leem a imagem diretamente (visão multimodal), sem precisar de um
- * passo de OCR separado.
+ * §3). Diferente da chave de IA (por usuário, em Configurações), o OCR é uma
+ * única chave de app configurada pelo Admin (OCR_API_KEY) — funciona para
+ * todos os usuários sem que cada um precise cadastrar a própria.
  */
 export function createOcrProvider(env: Env): OcrProvider {
   const provider = (env.OCR_PROVIDER ?? '').trim().toLowerCase()
 
   if (!provider || provider === 'mock') {
     return new MockOcrProvider()
+  }
+
+  if (provider === 'google-vision') {
+    if (!env.OCR_API_KEY) {
+      throw new ProviderNotConfiguredError('OCR_API_KEY não configurada para o provedor "google-vision".')
+    }
+    return new GoogleVisionOcrProvider(env.OCR_API_KEY)
   }
 
   throw new ProviderNotConfiguredError(

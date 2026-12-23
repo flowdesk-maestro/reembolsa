@@ -101,7 +101,16 @@ describe('createOcrProvider', () => {
   })
 
   it('recusa um provedor de OCR desconhecido', () => {
-    expect(() => createOcrProvider(fakeEnv({ OCR_PROVIDER: 'google-vision' }))).toThrow(
+    expect(() => createOcrProvider(fakeEnv({ OCR_PROVIDER: 'azure' }))).toThrow(ProviderNotConfiguredError)
+  })
+
+  it('usa o adaptador da Google Vision quando configurado com uma chave', () => {
+    const provider = createOcrProvider(fakeEnv({ OCR_PROVIDER: 'google-vision', OCR_API_KEY: 'chave-teste' }))
+    expect(provider.name).toBe('google-vision')
+  })
+
+  it('recusa o provedor "google-vision" sem OCR_API_KEY configurada', () => {
+    expect(() => createOcrProvider(fakeEnv({ OCR_PROVIDER: 'google-vision', OCR_API_KEY: '' }))).toThrow(
       ProviderNotConfiguredError,
     )
   })
@@ -157,6 +166,24 @@ describe('AnthropicAiProvider', () => {
 
     const provider = new AnthropicAiProvider('sk-ant-invalida', '')
     await expect(provider.extractExpenseData({ text: '', image })).rejects.toThrow('401')
+
+    vi.unstubAllGlobals()
+  })
+
+  it('inclui o texto do OCR como contexto extra no prompt, quando presente', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ content: [{ type: 'text', text: '{}' }] }),
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const provider = new AnthropicAiProvider('sk-ant-teste', '')
+    await provider.extractExpenseData({ text: 'POSTO IPIRANGA\nTOTAL 185,50', image })
+
+    const [, init] = fetchMock.mock.calls[0]
+    const promptText = JSON.parse(init.body).messages[0].content[1].text
+    expect(promptText).toContain('POSTO IPIRANGA')
+    expect(promptText).toContain('comprovante de despesa de viagem')
 
     vi.unstubAllGlobals()
   })

@@ -25,10 +25,14 @@ INTERNAL_CLEANUP_SECRET=
 # usuário recebe 403 nelas. Não é segredo, mas evite expor publicamente.
 ADMIN_EMAIL=
 
-# Chave de um provedor real de OCR (ver OCR_PROVIDER em wrangler.jsonc).
-# Deixar OCR_PROVIDER vazio usa o adaptador "mock" (sem custo, sem chamada
-# externa) — hoje é sempre o caso: todos os adaptadores reais de IA leem a
-# imagem do comprovante diretamente (visão multimodal), sem precisar de OCR.
+# Chave da Google Cloud Vision API (OCR), configurada pelo Admin — uma única
+# chave de app, diferente da chave de IA (que é por usuário, em
+# Configurações). O texto lido pelo OCR é enviado à IA como contexto extra,
+# junto com a imagem, para melhorar a precisão (ex.: números e datas). Deixar
+# OCR_PROVIDER vazio em wrangler.jsonc usa o adaptador "mock" (sem custo, sem
+# chamada externa; a IA interpreta só a partir da imagem, como antes). Para
+# ativar, defina "OCR_PROVIDER": "google-vision" em wrangler.jsonc e esta
+# chave via `wrangler secret put OCR_API_KEY`.
 OCR_API_KEY=
 
 # Cada usuário cadastra sua própria chave de IA (Anthropic, OpenAI,

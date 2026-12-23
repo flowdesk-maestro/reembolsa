@@ -15,6 +15,27 @@ export const EXTRACTION_PROMPT = `Você recebe a foto ou digitalização de um c
 
 Nunca invente um valor que não está legível no documento: nesse caso, use null e registre um aviso em "warnings". Responda somente com o JSON, nada mais.`
 
+/**
+ * Quando um OCR real (ver OCR_PROVIDER) já leu o comprovante, inclui esse
+ * texto como contexto adicional antes do prompt de extração — o OCR tende a
+ * acertar números e datas com mais precisão que a leitura visual da IA, mas
+ * pode errar palavras isoladas, então a imagem continua sendo enviada junto
+ * para a IA conferir. Com OCR_PROVIDER vazio (adaptador mock), `ocrText` vem
+ * vazio e o prompt fica igual ao de antes (só a imagem).
+ */
+export function buildExtractionPrompt(ocrText: string): string {
+  const trimmed = ocrText.trim()
+  if (!trimmed) {
+    return EXTRACTION_PROMPT
+  }
+  return `Texto já extraído do comprovante por um OCR (pode ter pequenos erros de leitura — confira e corrija usando a imagem quando necessário):
+"""
+${trimmed}
+"""
+
+${EXTRACTION_PROMPT}`
+}
+
 export function arrayBufferToBase64(bytes: ArrayBuffer): string {
   const view = new Uint8Array(bytes)
   let binary = ''

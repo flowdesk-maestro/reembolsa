@@ -1,4 +1,4 @@
-import { EXTRACTION_PROMPT, SUPPORTED_MEDIA_TYPES, arrayBufferToBase64, parseJsonFromText } from './shared'
+import { SUPPORTED_MEDIA_TYPES, arrayBufferToBase64, buildExtractionPrompt, parseJsonFromText } from './shared'
 import type { AiProvider, ReceiptImage } from './types'
 
 const ANTHROPIC_VERSION = '2026-10-21'
@@ -46,7 +46,7 @@ export class AnthropicAiProvider implements AiProvider {
                   data: arrayBufferToBase64(input.image.bytes),
                 },
               },
-              { type: 'text', text: EXTRACTION_PROMPT },
+              { type: 'text', text: buildExtractionPrompt(input.text) },
             ],
           },
         ],

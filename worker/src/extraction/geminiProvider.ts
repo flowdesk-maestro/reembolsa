@@ -1,4 +1,4 @@
-import { EXTRACTION_PROMPT, SUPPORTED_MEDIA_TYPES, arrayBufferToBase64, parseJsonFromText } from './shared'
+import { SUPPORTED_MEDIA_TYPES, arrayBufferToBase64, buildExtractionPrompt, parseJsonFromText } from './shared'
 import type { AiProvider, ReceiptImage } from './types'
 
 /**
@@ -33,7 +33,7 @@ export class GeminiAiProvider implements AiProvider {
         contents: [
           {
             parts: [
-              { text: EXTRACTION_PROMPT },
+              { text: buildExtractionPrompt(input.text) },
               { inline_data: { mime_type: mediaType, data: arrayBufferToBase64(input.image.bytes) } },
             ],
           },
