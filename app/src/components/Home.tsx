@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { useAuth } from '../auth/useAuth'
 import { AdminPage } from '../features/admin/AdminPage'
 import { ClientsPage } from '../features/clients/ClientsPage'
+import { SettingsPage } from '../features/settings/SettingsPage'
 import { TripsPage } from '../features/trips/TripsPage'
 
-type Tab = 'clients' | 'trips' | 'admin'
+type Tab = 'clients' | 'trips' | 'admin' | 'settings'
 
 const ADMIN_EMAIL = import.meta.env.VITE_ADMIN_EMAIL
 
@@ -59,6 +60,16 @@ export function Home() {
           >
             Clientes
           </button>
+          <button
+            type="button"
+            onClick={() => setTab('settings')}
+            aria-current={tab === 'settings' ? 'page' : undefined}
+            className={`rounded-lg px-4 py-1.5 font-semibold transition ${
+              tab === 'settings' ? 'bg-brand-800 text-white' : 'text-ink-500 hover:text-ink-900'
+            }`}
+          >
+            Configurações
+          </button>
           {isAdmin && (
             <button
               type="button"
@@ -76,6 +87,7 @@ export function Home() {
         <main className="flex-1 space-y-6 px-5 py-6">
           {tab === 'trips' && <TripsPage />}
           {tab === 'clients' && <ClientsPage />}
+          {tab === 'settings' && <SettingsPage />}
           {tab === 'admin' && isAdmin && <AdminPage />}
         </main>
 

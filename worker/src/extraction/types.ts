@@ -49,5 +49,5 @@ export interface OcrProvider {
 
 export interface AiProvider {
   readonly name: string
-  extractExpenseData(input: { text: string }): Promise<unknown>
+  extractExpenseData(input: { text: string; image: ReceiptImage }): Promise<unknown>
 }

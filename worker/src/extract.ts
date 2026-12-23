@@ -1,10 +1,11 @@
 import { getBearerToken } from './auth'
 import { errorResponse, jsonResponse } from './cors'
 import type { Env } from './env'
-import { ProviderNotConfiguredError } from './errors'
-import { createAiProvider, createOcrProvider } from './extraction/factory'
+import { createAiProviderFor, createOcrProvider, isAiProviderId } from './extraction/factory'
+import { MockAiProvider } from './extraction/mockProviders'
 import { ExpenseExtractionService } from './extraction/service'
-import { NeonRequestError, fetchReceiptForUser } from './neon'
+import { NeonRequestError, fetchAiCredentials, fetchReceiptForUser } from './neon'
+import { decryptSecret } from './settings/crypto'
 
 /**
  * Executa a extração OCR/IA de um comprovante já enviado. Nunca grava nem
@@ -44,16 +45,23 @@ export async function handleExtractReceipt(
     return errorResponse(env, 'Arquivo não encontrado no armazenamento.', 404)
   }
 
-  let ocrProvider
-  let aiProvider
+  let credentials
   try {
-    ocrProvider = createOcrProvider(env)
-    aiProvider = createAiProvider(env)
+    credentials = await fetchAiCredentials(env, token)
   } catch (error) {
-    if (error instanceof ProviderNotConfiguredError) {
-      return errorResponse(env, error.message, 501)
+    if (error instanceof NeonRequestError) {
+      return errorResponse(env, error.message, error.status)
     }
     throw error
+  }
+
+  const ocrProvider = createOcrProvider(env)
+  let aiProvider
+  if (!credentials || !isAiProviderId(credentials.provider)) {
+    aiProvider = new MockAiProvider()
+  } else {
+    const apiKey = await decryptSecret(env.SETTINGS_ENCRYPTION_KEY, credentials.encrypted_key)
+    aiProvider = createAiProviderFor(credentials.provider, apiKey, credentials.model)
   }
 
   const service = new ExpenseExtractionService(ocrProvider, aiProvider)

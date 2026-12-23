@@ -41,7 +41,7 @@ export class ExpenseExtractionService {
 
     let raw: unknown
     try {
-      raw = await this.ai.extractExpenseData({ text })
+      raw = await this.ai.extractExpenseData({ text, image })
     } catch (error) {
       return emptyResult(
         `Falha ao interpretar o comprovante (IA "${this.ai.name}"): ${

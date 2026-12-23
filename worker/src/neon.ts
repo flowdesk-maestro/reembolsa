@@ -117,6 +117,57 @@ export type ReportDeliveryRow = {
   error_message: string | null
 }
 
+export type AiCredentialsRow = {
+  provider: string
+  model: string | null
+  encrypted_key: string
+  key_preview: string
+}
+
+export async function fetchAiCredentials(
+  env: Env,
+  userToken: string,
+): Promise<AiCredentialsRow | null> {
+  const response = await request(env, 'ai_credentials?select=provider,model,encrypted_key,key_preview', {
+    method: 'GET',
+    userToken,
+  })
+
+  if (!response.ok) {
+    throw new NeonRequestError(`Erro ao consultar a credencial de IA (${response.status}).`, 502)
+  }
+
+  const rows = (await response.json()) as AiCredentialsRow[]
+  return rows[0] ?? null
+}
+
+export async function upsertAiCredentials(
+  env: Env,
+  userToken: string,
+  userId: string,
+  input: { provider: string; model: string | null; encrypted_key: string; key_preview: string },
+): Promise<void> {
+  const response = await request(env, 'ai_credentials', {
+    method: 'POST',
+    userToken,
+    headers: { Prefer: 'resolution=merge-duplicates' },
+    body: JSON.stringify({ user_id: userId, ...input }),
+  })
+
+  if (!response.ok) {
+    const text = await response.text()
+    console.error('Erro ao gravar a credencial de IA na Neon:', response.status, text)
+    throw new NeonRequestError('Não foi possível salvar a credencial de IA.', 502)
+  }
+}
+
+export async function deleteAiCredentials(env: Env, userToken: string): Promise<void> {
+  const response = await request(env, 'ai_credentials', { method: 'DELETE', userToken })
+  if (!response.ok) {
+    throw new NeonRequestError(`Erro ao remover a credencial de IA (${response.status}).`, 502)
+  }
+}
+
 export async function fetchProfileFullName(
   env: Env,
   userToken: string,

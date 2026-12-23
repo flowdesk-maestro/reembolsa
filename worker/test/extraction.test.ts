@@ -1,6 +1,10 @@
-import { describe, expect, it } from 'vitest'
-import { createAiProvider, createOcrProvider } from '../src/extraction/factory'
+import { describe, expect, it, vi } from 'vitest'
+import { AnthropicAiProvider } from '../src/extraction/anthropicProvider'
+import { createAiProviderFor, createOcrProvider, isAiProviderId } from '../src/extraction/factory'
+import { GeminiAiProvider } from '../src/extraction/geminiProvider'
 import { MockAiProvider, MockOcrProvider } from '../src/extraction/mockProviders'
+import { OpenAiAiProvider } from '../src/extraction/openAiProvider'
+import { OpenRouterAiProvider } from '../src/extraction/openRouterProvider'
 import { ExpenseExtractionService } from '../src/extraction/service'
 import type { AiProvider, OcrProvider, ReceiptImage } from '../src/extraction/types'
 import { validateExtractionResult } from '../src/extraction/validation'
@@ -87,10 +91,9 @@ describe('ExpenseExtractionService', () => {
   })
 })
 
-describe('createOcrProvider / createAiProvider', () => {
+describe('createOcrProvider', () => {
   it('usa o adaptador mock quando o provedor está vazio', () => {
     expect(createOcrProvider(fakeEnv()).name).toBe('mock')
-    expect(createAiProvider(fakeEnv()).name).toBe('mock')
   })
 
   it('usa o adaptador mock quando o provedor é "mock" (case-insensitive)', () => {
@@ -102,10 +105,123 @@ describe('createOcrProvider / createAiProvider', () => {
       ProviderNotConfiguredError,
     )
   })
+})
 
-  it('recusa um provedor de IA desconhecido', () => {
-    expect(() => createAiProvider(fakeEnv({ AI_PROVIDER: 'openrouter' }))).toThrow(
-      ProviderNotConfiguredError,
+describe('isAiProviderId / createAiProviderFor', () => {
+  it('reconhece os 4 provedores suportados', () => {
+    expect(isAiProviderId('anthropic')).toBe(true)
+    expect(isAiProviderId('openai')).toBe(true)
+    expect(isAiProviderId('openrouter')).toBe(true)
+    expect(isAiProviderId('gemini')).toBe(true)
+    expect(isAiProviderId('bard')).toBe(false)
+  })
+
+  it('constrói o adaptador correspondente a cada provedor', () => {
+    expect(createAiProviderFor('anthropic', 'k', null).name).toBe('anthropic')
+    expect(createAiProviderFor('openai', 'k', 'gpt-x').name).toBe('openai')
+    expect(createAiProviderFor('openrouter', 'k', 'openai/gpt-x').name).toBe('openrouter')
+    expect(createAiProviderFor('gemini', 'k', 'gemini-x').name).toBe('gemini')
+  })
+})
+
+describe('AnthropicAiProvider', () => {
+  it('envia a imagem como base64 e devolve o JSON da resposta', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        content: [{ type: 'text', text: '{"merchant_name":"Posto Ipiranga","total_amount":185.5}' }],
+      }),
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const provider = new AnthropicAiProvider('sk-ant-teste', '')
+    const result = await provider.extractExpenseData({ text: '', image })
+
+    expect(result).toEqual({ merchant_name: 'Posto Ipiranga', total_amount: 185.5 })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(url).toBe('https://api.anthropic.com/v1/messages')
+    expect(init.headers['x-api-key']).toBe('sk-ant-teste')
+    const body = JSON.parse(init.body)
+    expect(body.model).toBe('claude-haiku-5-5')
+    expect(body.messages[0].content[0].source.media_type).toBe('image/jpeg')
+
+    vi.unstubAllGlobals()
+  })
+
+  it('lança um erro legível quando a Claude API responde com falha', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ ok: false, status: 401, text: async () => 'chave inválida' }),
     )
+
+    const provider = new AnthropicAiProvider('sk-ant-invalida', '')
+    await expect(provider.extractExpenseData({ text: '', image })).rejects.toThrow('401')
+
+    vi.unstubAllGlobals()
+  })
+})
+
+describe('OpenAiAiProvider', () => {
+  it('envia a imagem como data URL e devolve o JSON da resposta', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ choices: [{ message: { content: '{"merchant_name":"X"}' } }] }),
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const provider = new OpenAiAiProvider('sk-openai-teste', 'gpt-x')
+    const result = await provider.extractExpenseData({ text: '', image })
+
+    expect(result).toEqual({ merchant_name: 'X' })
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(url).toBe('https://api.openai.com/v1/chat/completions')
+    expect(init.headers.Authorization).toBe('Bearer sk-openai-teste')
+    const body = JSON.parse(init.body)
+    expect(body.model).toBe('gpt-x')
+    expect(body.messages[0].content[1].image_url.url).toMatch(/^data:image\/jpeg;base64,/)
+
+    vi.unstubAllGlobals()
+  })
+})
+
+describe('OpenRouterAiProvider', () => {
+  it('envia a requisição no formato compatível com a OpenAI', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ choices: [{ message: { content: '{"merchant_name":"Y"}' } }] }),
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const provider = new OpenRouterAiProvider('sk-or-teste', 'openai/gpt-x')
+    const result = await provider.extractExpenseData({ text: '', image })
+
+    expect(result).toEqual({ merchant_name: 'Y' })
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(url).toBe('https://openrouter.ai/api/v1/chat/completions')
+    expect(JSON.parse(init.body).model).toBe('openai/gpt-x')
+
+    vi.unstubAllGlobals()
+  })
+})
+
+describe('GeminiAiProvider', () => {
+  it('envia inline_data e lê o texto da primeira candidate', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ candidates: [{ content: { parts: [{ text: '{"merchant_name":"Z"}' }] } }] }),
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const provider = new GeminiAiProvider('key-gemini-teste', 'gemini-x')
+    const result = await provider.extractExpenseData({ text: '', image })
+
+    expect(result).toEqual({ merchant_name: 'Z' })
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(url).toBe('https://generativelanguage.googleapis.com/v1beta/models/gemini-x:generateContent')
+    expect(init.headers['x-goog-api-key']).toBe('key-gemini-teste')
+    expect(JSON.parse(init.body).contents[0].parts[1].inline_data.mime_type).toBe('image/jpeg')
+
+    vi.unstubAllGlobals()
   })
 })

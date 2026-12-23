@@ -12,6 +12,11 @@ import { handleExtractReceipt } from './extract'
 import { handleGetReceipt, handleUpload } from './receipts'
 import { handleGetReport, handleSendReport } from './report/handlers'
 import { runRetentionSweep } from './retention'
+import {
+  handleDeleteAiCredentials,
+  handleGetAiCredentials,
+  handlePutAiCredentials,
+} from './settings/aiCredentials'
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -68,6 +73,12 @@ export default {
       }
       if (request.method === 'DELETE' && adminRecordMatch) {
         return await handleAdminDeleteRecord(request, env, adminRecordMatch[1], adminRecordMatch[2])
+      }
+
+      if (url.pathname === '/settings/ai-credentials') {
+        if (request.method === 'GET') return await handleGetAiCredentials(request, env)
+        if (request.method === 'PUT') return await handlePutAiCredentials(request, env)
+        if (request.method === 'DELETE') return await handleDeleteAiCredentials(request, env)
       }
 
       if (request.method === 'POST' && url.pathname === '/internal/run-retention') {

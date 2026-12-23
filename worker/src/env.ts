@@ -9,9 +9,7 @@ export type Env = {
   RECEIPTS_BUCKET: R2Bucket
   OCR_PROVIDER: string
   OCR_API_KEY: string
-  AI_PROVIDER: string
-  AI_API_KEY: string
-  AI_MODEL: string
+  SETTINGS_ENCRYPTION_KEY: string
   EMAIL_PROVIDER: string
   EMAIL_API_KEY: string
   EMAIL_FROM: string

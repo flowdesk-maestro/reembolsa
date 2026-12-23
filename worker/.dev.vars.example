@@ -25,13 +25,21 @@ INTERNAL_CLEANUP_SECRET=
 # usuário recebe 403 nelas. Não é segredo, mas evite expor publicamente.
 ADMIN_EMAIL=
 
-# Chaves de um provedor real de OCR/IA (ver OCR_PROVIDER/AI_PROVIDER em
-# wrangler.jsonc). Ainda não usadas: nenhum adaptador real foi implementado
-# nesta fase, apenas o adaptador "mock" (sem custo, sem chamada externa).
-# Deixar OCR_PROVIDER/AI_PROVIDER vazios em wrangler.jsonc usa o mock.
+# Chave de um provedor real de OCR (ver OCR_PROVIDER em wrangler.jsonc).
+# Deixar OCR_PROVIDER vazio usa o adaptador "mock" (sem custo, sem chamada
+# externa) — hoje é sempre o caso: todos os adaptadores reais de IA leem a
+# imagem do comprovante diretamente (visão multimodal), sem precisar de OCR.
 OCR_API_KEY=
-AI_API_KEY=
-AI_MODEL=
+
+# Cada usuário cadastra sua própria chave de IA (Anthropic, OpenAI,
+# OpenRouter ou Gemini) no painel de Configurações do app — não há mais uma
+# chave global do Worker. A chave de cada usuário é criptografada (AES-GCM)
+# antes de ser gravada em `ai_credentials`, usando este segredo do Worker.
+# Gere um valor aleatório de 32 bytes em base64 (ex.: `openssl rand -base64
+# 32`) e defina via `wrangler secret put SETTINGS_ENCRYPTION_KEY` — nunca em
+# wrangler.jsonc. Trocar este valor torna toda chave já cadastrada ilegível
+# (os usuários precisam recadastrar a chave de IA).
+SETTINGS_ENCRYPTION_KEY=
 
 # Chave de um provedor real de e-mail (ver EMAIL_PROVIDER em wrangler.jsonc).
 # Ainda não usada: nenhum adaptador real foi implementado nesta fase, apenas
