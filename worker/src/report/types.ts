@@ -1,9 +1,15 @@
+export type ReportReceipt = {
+  bytes: Uint8Array
+  contentType: string
+}
+
 export type ReportExpense = {
   expense_date: string
   category: string
   establishment: string
   description: string | null
   amount: number
+  receipts: ReportReceipt[]
 }
 
 export type ReportData = {

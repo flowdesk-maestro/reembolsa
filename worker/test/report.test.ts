@@ -41,6 +41,7 @@ describe('generateReportPdf', () => {
           establishment: 'Posto Ipiranga',
           description: 'Abastecimento',
           amount: 185.5,
+          receipts: [],
         },
       ]),
     )
@@ -61,10 +62,47 @@ describe('generateReportPdf', () => {
       establishment: `Estabelecimento ${i}`,
       description: 'Despesa de teste',
       amount: 10 + i,
+      receipts: [],
     }))
     const bytes = await generateReportPdf(baseData(expenses))
     const loaded = await PDFDocument.load(bytes)
     expect(loaded.getPageCount()).toBeGreaterThan(1)
+  })
+
+  it('anexa o comprovante como página extra quando a despesa tem imagem', async () => {
+    const onePxPng = Uint8Array.from(
+      atob(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+      ),
+      (c) => c.charCodeAt(0),
+    )
+    const withoutReceipt = await generateReportPdf(
+      baseData([
+        {
+          expense_date: '2026-12-02',
+          category: 'combustivel',
+          establishment: 'Posto Ipiranga',
+          description: 'Abastecimento',
+          amount: 185.5,
+          receipts: [],
+        },
+      ]),
+    )
+    const withReceipt = await generateReportPdf(
+      baseData([
+        {
+          expense_date: '2026-12-02',
+          category: 'combustivel',
+          establishment: 'Posto Ipiranga',
+          description: 'Abastecimento',
+          amount: 185.5,
+          receipts: [{ bytes: onePxPng, contentType: 'image/png' }],
+        },
+      ]),
+    )
+    const pagesWithout = (await PDFDocument.load(withoutReceipt)).getPageCount()
+    const pagesWith = (await PDFDocument.load(withReceipt)).getPageCount()
+    expect(pagesWith).toBe(pagesWithout + 2)
   })
 })
 

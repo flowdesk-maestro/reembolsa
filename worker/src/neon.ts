@@ -105,6 +105,7 @@ export type ExpenseReportRow = {
   establishment: string
   description: string | null
   amount: number
+  receipts: { storage_path: string; deleted_at: string | null }[]
 }
 
 export type ReportDeliveryRow = {
@@ -160,7 +161,7 @@ export async function fetchExpensesForReport(
 ): Promise<ExpenseReportRow[]> {
   const response = await request(
     env,
-    `expenses?trip_id=eq.${encodeURIComponent(tripId)}&select=expense_date,category,establishment,description,amount&order=expense_date.asc`,
+    `expenses?trip_id=eq.${encodeURIComponent(tripId)}&select=expense_date,category,establishment,description,amount,receipts(storage_path,deleted_at)&order=expense_date.asc`,
     { method: 'GET', userToken },
   )
 

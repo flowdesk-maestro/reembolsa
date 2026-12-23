@@ -411,5 +411,69 @@ export async function generateReportPdf(data: ReportData): Promise<Uint8Array> {
     page.drawText(label, { x, y: y - 24, size: 8, font, color: MUTED })
   })
 
+  // Comprovantes em anexo: uma página por comprovante, na ordem das despesas,
+  // para que a prestação de contas já saia acompanhada das evidências.
+  const expensesWithReceipts = data.expenses.filter((expense) => expense.receipts.length > 0)
+  if (expensesWithReceipts.length > 0) {
+    const anexoPage = pdfDoc.addPage([PAGE_WIDTH, PAGE_HEIGHT])
+    const anexoTitle = 'COMPROVANTES EM ANEXO'
+    const anexoTitleWidth = boldFont.widthOfTextAtSize(anexoTitle, 16)
+    anexoPage.drawText(anexoTitle, {
+      x: (PAGE_WIDTH - anexoTitleWidth) / 2,
+      y: PAGE_HEIGHT / 2,
+      size: 16,
+      font: boldFont,
+      color: BRAND_DARK,
+    })
+
+    for (const expense of expensesWithReceipts) {
+      for (const receipt of expense.receipts) {
+        const caption = `${formatDate(expense.expense_date)} — ${expense.establishment} — ${formatCurrency(expense.amount)}`
+        const receiptPage = pdfDoc.addPage([PAGE_WIDTH, PAGE_HEIGHT])
+        receiptPage.drawText(caption, {
+          x: MARGIN,
+          y: PAGE_HEIGHT - MARGIN - 4,
+          size: 11,
+          font: boldFont,
+          color: INK,
+        })
+
+        const imageAreaTop = PAGE_HEIGHT - MARGIN - 24
+        const imageAreaHeight = imageAreaTop - MARGIN
+
+        let image
+        try {
+          if (receipt.contentType === 'image/jpeg') {
+            image = await pdfDoc.embedJpg(receipt.bytes)
+          } else if (receipt.contentType === 'image/png') {
+            image = await pdfDoc.embedPng(receipt.bytes)
+          }
+        } catch (error) {
+          console.error('Falha ao incorporar comprovante no PDF:', error)
+        }
+
+        if (image) {
+          const scale = Math.min(CONTENT_WIDTH / image.width, imageAreaHeight / image.height, 1)
+          const drawWidth = image.width * scale
+          const drawHeight = image.height * scale
+          receiptPage.drawImage(image, {
+            x: MARGIN + (CONTENT_WIDTH - drawWidth) / 2,
+            y: MARGIN + (imageAreaHeight - drawHeight) / 2,
+            width: drawWidth,
+            height: drawHeight,
+          })
+        } else {
+          receiptPage.drawText('Não foi possível exibir este comprovante aqui; ele continua disponível no app.', {
+            x: MARGIN,
+            y: imageAreaTop - 20,
+            size: 10,
+            font,
+            color: MUTED,
+          })
+        }
+      }
+    }
+  }
+
   return pdfDoc.save()
 }

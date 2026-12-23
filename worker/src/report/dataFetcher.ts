@@ -1,7 +1,24 @@
 import type { Env } from '../env'
 import { NeonRequestError, fetchExpensesForReport, fetchProfileFullName, fetchTripForReport } from '../neon'
 import { AuthTokenError, verifyUser } from '../neonAuth'
-import type { ReportData } from './types'
+import type { ReportData, ReportReceipt } from './types'
+
+async function fetchActiveReceipts(
+  env: Env,
+  receipts: { storage_path: string; deleted_at: string | null }[],
+): Promise<ReportReceipt[]> {
+  const active = receipts.filter((receipt) => !receipt.deleted_at)
+  const loaded: ReportReceipt[] = []
+  for (const receipt of active) {
+    const object = await env.RECEIPTS_BUCKET.get(receipt.storage_path)
+    if (!object) continue
+    loaded.push({
+      bytes: new Uint8Array(await object.arrayBuffer()),
+      contentType: object.httpMetadata?.contentType ?? 'application/octet-stream',
+    })
+  }
+  return loaded
+}
 
 /**
  * Monta os dados do relatório sempre via as credenciais do próprio usuário
@@ -35,6 +52,13 @@ export async function fetchReportData(
 
   const fullName = await fetchProfileFullName(env, userToken, user.id)
 
+  const expensesWithReceipts = await Promise.all(
+    expenses.map(async (expense) => ({
+      ...expense,
+      receipts: await fetchActiveReceipts(env, expense.receipts),
+    })),
+  )
+
   return {
     professional: { email: user.email, full_name: fullName },
     client: trip.client,
@@ -50,6 +74,6 @@ export async function fetchReportData(
       km_inicial: trip.km_inicial,
       km_final: trip.km_final,
     },
-    expenses,
+    expenses: expensesWithReceipts,
   }
 }
