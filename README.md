@@ -80,7 +80,11 @@ Este pacote reúne os documentos de partida para iniciar o desenvolvimento do Re
   (usando a chave que acabou de ser digitada, ainda sem precisar salvar) e
   mostra um seletor — na OpenRouter, só modelos com suporte a imagem, com os
   gratuitos destacados — em vez de exigir que o usuário digite um ID de
-  modelo de memória.
+  modelo de memória. Na OpenRouter, roteadores que sorteiam entre vários
+  modelos/fornecedores a cada chamada (ex.: "Free Models Router") ficam de
+  fora da lista: eles davam erros intermitentes e imprevisíveis (429/503,
+  trocando de fornecedor a cada tentativa), então só modelos concretos de um
+  único fornecedor aparecem como opção.
 
 ## Documentos
 

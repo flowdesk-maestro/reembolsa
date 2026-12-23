@@ -46,17 +46,33 @@ async function listOpenRouterModels(apiKey: string): Promise<AiModelOption[]> {
       id: string
       name?: string
       pricing?: { prompt?: string }
-      architecture?: { input_modalities?: string[] }
+      architecture?: { input_modalities?: string[]; tokenizer?: string }
     }[]
   }
   return (data.data ?? [])
     .filter((model) => model.architecture?.input_modalities?.includes('image'))
+    .filter((model) => isStableSingleModel(model.id, model.architecture?.tokenizer))
     .map((model) => ({
       id: model.id,
       label: model.name ?? model.id,
       free: model.pricing?.prompt === '0',
     }))
     .sort((a, b) => Number(b.free) - Number(a.free) || a.label.localeCompare(b.label))
+}
+
+/**
+ * A OpenRouter marca com `tokenizer: "Router"` tanto apelidos de "modelo mais
+ * recente" de um único fornecedor (id começando com "~", ex.:
+ * "~anthropic/claude-sonnet-latest" — estável, sempre o mesmo fornecedor)
+ * quanto roteadores de fato (ex.: "openrouter/free", que sorteia entre
+ * vários modelos gratuitos de fornecedores distintos a cada chamada,
+ * incluindo provedores instáveis). Só os segundos são excluídos aqui: eles
+ * dão erros intermitentes e imprevisíveis (429/503 trocando de fornecedor a
+ * cada tentativa) que não fazem sentido para uma leitura automática
+ * confiável de comprovantes.
+ */
+function isStableSingleModel(id: string, tokenizer: string | undefined): boolean {
+  return tokenizer !== 'Router' || id.startsWith('~')
 }
 
 async function listGeminiModels(apiKey: string): Promise<AiModelOption[]> {

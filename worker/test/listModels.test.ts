@@ -64,6 +64,18 @@ describe('listModelsFor', () => {
             pricing: { prompt: '0' },
             architecture: { input_modalities: ['text', 'image'] },
           },
+          {
+            id: 'openrouter/free',
+            name: 'Free Models Router',
+            pricing: { prompt: '0' },
+            architecture: { input_modalities: ['text', 'image'], tokenizer: 'Router' },
+          },
+          {
+            id: '~anthropic/claude-sonnet-latest',
+            name: 'Anthropic: Claude Sonnet Latest',
+            pricing: { prompt: '0.000003' },
+            architecture: { input_modalities: ['text', 'image'], tokenizer: 'Router' },
+          },
         ],
       }),
     })
@@ -71,10 +83,12 @@ describe('listModelsFor', () => {
 
     const models = await listModelsFor('openrouter', 'sk-or-xxx')
 
-    expect(models).toEqual([
-      { id: 'vendor/free-vision', label: 'Free Vision', free: true },
-      { id: 'anthropic/claude-haiku-5-5', label: 'Claude Haiku 5.5', free: false },
+    expect(models.map((m) => m.id)).toEqual([
+      'vendor/free-vision',
+      '~anthropic/claude-sonnet-latest',
+      'anthropic/claude-haiku-5-5',
     ])
+    expect(models.find((m) => m.id === 'openrouter/free')).toBeUndefined()
   })
 
   it('lista modelos da Gemini filtrando por suporte a generateContent', async () => {
