@@ -125,8 +125,27 @@ describe('createEmailProvider', () => {
   })
 
   it('recusa um provedor de e-mail desconhecido', () => {
-    expect(() => createEmailProvider(fakeEnv({ EMAIL_PROVIDER: 'resend' }))).toThrow(
+    expect(() => createEmailProvider(fakeEnv({ EMAIL_PROVIDER: 'sendgrid' }))).toThrow(
       ProviderNotConfiguredError,
     )
+  })
+
+  it('usa o adaptador da Resend quando configurado com chave e remetente', () => {
+    const provider = createEmailProvider(
+      fakeEnv({ EMAIL_PROVIDER: 'resend', EMAIL_API_KEY: 'chave', EMAIL_FROM: 'a@b.com' }),
+    )
+    expect(provider.name).toBe('resend')
+  })
+
+  it('recusa o provedor "resend" sem EMAIL_API_KEY configurada', () => {
+    expect(() =>
+      createEmailProvider(fakeEnv({ EMAIL_PROVIDER: 'resend', EMAIL_FROM: 'a@b.com' })),
+    ).toThrow(ProviderNotConfiguredError)
+  })
+
+  it('recusa o provedor "resend" sem EMAIL_FROM configurado', () => {
+    expect(() =>
+      createEmailProvider(fakeEnv({ EMAIL_PROVIDER: 'resend', EMAIL_API_KEY: 'chave' })),
+    ).toThrow(ProviderNotConfiguredError)
   })
 })

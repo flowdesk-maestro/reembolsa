@@ -45,9 +45,12 @@ OCR_API_KEY=
 # (os usuários precisam recadastrar a chave de IA).
 SETTINGS_ENCRYPTION_KEY=
 
-# Chave de um provedor real de e-mail (ver EMAIL_PROVIDER em wrangler.jsonc).
-# Ainda não usada: nenhum adaptador real foi implementado nesta fase, apenas
-# o adaptador "mock" (nunca envia de verdade; registra o envio como "failed").
-# Deixar EMAIL_PROVIDER vazio em wrangler.jsonc usa o mock.
+# Chave da Resend (e-mail), configurada pelo Admin — um único domínio/chave
+# de app, usado para enviar o relatório (PDF) ao cliente. Deixar EMAIL_PROVIDER
+# vazio em wrangler.jsonc usa o adaptador "mock" (nunca envia de verdade;
+# registra o envio como "failed"). Para ativar: domínio verificado na Resend
+# (DNS: TXT DKIM, 2x CNAME SPF, TXT DMARC), "EMAIL_PROVIDER": "resend" e
+# "EMAIL_FROM": "Nome <remetente@seu-dominio>" em wrangler.jsonc, e esta chave
+# via `wrangler secret put EMAIL_API_KEY`.
 EMAIL_API_KEY=
 EMAIL_FROM=

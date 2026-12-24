@@ -36,8 +36,8 @@ ${trimmed}
 ${EXTRACTION_PROMPT}`
 }
 
-export function arrayBufferToBase64(bytes: ArrayBuffer): string {
-  const view = new Uint8Array(bytes)
+export function arrayBufferToBase64(bytes: ArrayBuffer | Uint8Array): string {
+  const view = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes)
   let binary = ''
   const chunkSize = 0x8000
   for (let i = 0; i < view.length; i += chunkSize) {

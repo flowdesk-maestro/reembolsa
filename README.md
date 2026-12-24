@@ -102,6 +102,21 @@ Este pacote reúne os documentos de partida para iniciar o desenvolvimento do Re
   conta de faturamento (ação financeira, só o responsável pelo produto pode
   fazer) e depois mudar `OCR_PROVIDER` de volta para `"google-vision"` e
   redeployar.
+- **Envio de e-mail real (Resend) ativado em produção**: implementado o
+  adaptador `ResendEmailProvider` (`worker/src/report/resendEmailProvider.ts`,
+  mesmo padrão interface + mock de OCR/IA), usando a API HTTP da Resend
+  (`POST /emails`, anexo em base64). Domínio `mail.sbpj.site` (domínio já
+  existente do escritório na Hostinger, sem uso em outro projeto) verificado
+  na Resend com os registros de DNS (DKIM, SPF, DMARC) adicionados na zona do
+  domínio; chave de API com escopo só de envio salva como secret do Worker
+  (`EMAIL_API_KEY`). `EMAIL_PROVIDER=resend` e `EMAIL_FROM` configurados em
+  `worker/wrangler.jsonc`. Validado de ponta a ponta em produção (conta
+  descartável, viagem, despesa, envio do relatório — e-mail confirmado como
+  "delivered" no painel da Resend), e os dados de teste já foram removidos do
+  banco. Diferente do OCR, aqui a falha de envio nunca bloqueia outra
+  funcionalidade: o adaptador mock sempre lança erro, e o endpoint já tratava
+  isso registrando o envio como "failed" (nunca declarando sucesso sem
+  enviar).
 
 ## Documentos
 
