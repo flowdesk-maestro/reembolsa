@@ -117,6 +117,21 @@ Este pacote reúne os documentos de partida para iniciar o desenvolvimento do Re
   funcionalidade: o adaptador mock sempre lança erro, e o endpoint já tratava
   isso registrando o envio como "failed" (nunca declarando sucesso sem
   enviar).
+- **Domínio amigável para o app (`reembolsa.sbpj.site`)**: o domínio
+  `sbpj.site` (já usado para o e-mail via `mail.sbpj.site`) foi adicionado
+  como zona própria na Cloudflare (plano gratuito), com os registros de DNS
+  já existentes recriados lá (DKIM/SPF/DMARC do Resend inclusive), e os
+  nameservers trocados na Hostinger para os da Cloudflare — o domínio
+  `sbpj.site` passou a ser gerenciado pela Cloudflare (Hostinger continua
+  sendo a registradora). Um Workers Custom Domain conecta
+  `reembolsa.sbpj.site` ao Worker `reembolsa-app`; `ALLOWED_ORIGIN` no
+  `worker/wrangler.jsonc` foi atualizado para esse domínio (CORS) e
+  `https://reembolsa.sbpj.site` foi adicionado como origem confiável na Neon
+  Auth. Só o app recebeu o domínio amigável — a API do Worker
+  (`reembolsa-worker`) continua em `reembolsa-worker.reembolsa-app.workers.dev`,
+  já que só o app a acessa diretamente. Validado de ponta a ponta em
+  produção (cadastro, login e carregamento de dados no novo domínio, com
+  conta descartável já removida do banco).
 
 ## Documentos
 
